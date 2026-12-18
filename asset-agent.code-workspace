@@ -1,0 +1,60 @@
+{
+  "folders": [
+    {
+      "name": "🗂️ Asset Agent (Repository)",
+      "path": "."
+    },
+    {
+      "name": "🚀 apps/web",
+      "path": "apps/web"
+    },
+    {
+      "name": "🚀 apps/native",
+      "path": "apps/native"
+    },
+    {
+      "name": "🚀 apps/cli",
+      "path": "apps/cli"
+    },
+    {
+      "name": "🚀 apps/server",
+      "path": "apps/server"
+    },
+    {
+      "name": "📦 packages/agent-core",
+      "path": "packages/agent-core"
+    },
+    {
+      "name": "📦 packages/model-providers",
+      "path": "packages/model-providers"
+    },
+    {
+      "name": "📦 packages/tools",
+      "path": "packages/tools"
+    },
+    {
+      "name": "📦 packages/research",
+      "path": "packages/research"
+    },
+    {
+      "name": "📦 packages/platform",
+      "path": "packages/platform"
+    },
+    {
+      "name": "📦 packages/client-sdk",
+      "path": "packages/client-sdk"
+    },
+    {
+      "name": "🧩 plugins",
+      "path": "plugins"
+    },
+    {
+      "name": "📚 docs",
+      "path": "docs"
+    },
+    {
+      "name": "🧪 tests",
+      "path": "tests"
+    }
+  ]
+}

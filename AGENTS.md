@@ -1,0 +1,37 @@
+# Asset Agent
+
+## 项目约定
+
+- 以用户当前任务和 [迭代路线](docs/roadmap.md) 为开发范围。
+- 按需查阅 [架构设计](docs/architecture.md)、[工具与插件](docs/plugins.md) 和 [产品愿景](docs/vision.md)。阶段计划和进度维护在迭代路线，技术决策维护在设计文档；AGENTS.md 随长期工程约定变化而更新。
+- README 面向产品用户；编码约定放在 AGENTS.md，详细设计放在 docs/。代码使用英文命名，项目文档使用中文。
+
+## 架构约束
+
+- TypeScript Monorepo，React + Tauri 2 用于 GUI，Node.js 用于 CLI 和 Agent Server。原生系统能力通过平台适配实现。
+- `apps/` 存放客户端与服务，`packages/` 存放共享 TypeScript 模块，`plugins/` 存放领域插件及独立 Python 工具，`tests/` 存放跨模块验证。
+- 共享金融研究能力位于 `packages/research/`。专业 Python 工具按插件独立管理，通过私有 API 或 MCP 接入。
+- `packages/agent-core/` 保持平台无关；React、HTTP、数据库、Node.js/Tauri 专属 API 通过对应入口或适配层接入。依赖须验证目标 Node.js / WebView 环境兼容性。
+- 独立 APP 内置 Runtime，CLI 支持本地运行；Web GUI 连接本地或私有 Agent Server。APP、CLI 亦可连接私有服务。
+- 本地与远程模式共享 Agent 接口、事件及工具结果协议。研究逻辑在 Runtime 或工具侧执行，GUI 负责交互和展示。
+
+## Agent 与工具
+
+- 模型供应商、Base URL、认证、模型标识均可配置；协议差异封装于模型适配器。
+- 维护消息顺序、工具调用标识和运行状态；正确处理参数增量、工具错误、模型失败、取消和任务终止。
+- Tool Registry 负责工具注册和发现，Tool Executor 负责参数校验、能力与权限检查、执行及结果反馈。仅注册当前环境可用的工具，结果应可被 GUI 和 CLI 共同消费。
+
+## 隐私与凭据
+
+- 会话、记忆、任务和金融数据保存在用户控制的 Runtime 环境中。默认仅向配置的模型 API 发送必要上下文，其他外部数据服务和工具由用户主动配置。
+- 凭据通过 Runtime 侧安全存储或服务端配置管理，禁止写入源码、仓库、日志和测试数据。Web 由 Agent Server 持有模型凭据。
+
+## 实现与验证
+
+- 保持已有接口、数据与跨端协议兼容；重试、异常、中断和取消时确保运行状态一致，避免重复执行产生副作用。
+- 使用可重复的模拟模型、工具及脱敏金融数据验证关键路径；实际接入模型或数据源时验证对应接口。
+- 跨平台改动验证受影响的运行环境和构建流程，汇报实际验证结果与未验证的平台。
+
+## CodeGraph
+
+当仓库根目录存在 `.codegraph/` 时，定位代码或理解调用链优先使用 `codegraph_explore` 或 `codegraph explore`。无索引时使用常规代码查找工具。
