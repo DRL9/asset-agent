@@ -12,6 +12,8 @@
     "dev:web": "pnpm --filter @asset-agent/web dev",
     "build:web": "pnpm --filter @asset-agent/web build",
     "typecheck": "pnpm -r --if-present run typecheck",
-    "test": "pnpm -r --if-present run test"
+    "test": "pnpm -r --if-present run test",
+    "format": "pnpm -r --if-present run format",
+    "check": "pnpm -r --if-present run check"
   }
 }

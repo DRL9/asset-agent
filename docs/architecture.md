@@ -89,7 +89,7 @@ Agent Server 可部署于本机或可访问的私有网络。Web GUI 可由 Agen
 
 ### 开发环境
 
-根目录使用 Node.js 24 和 pnpm 11.5.3 管理工作区及 JS 依赖，Tauri 原生工程使用 Rust 1.92 或更高版本。macOS 开发需安装 Xcode Command Line Tools。
+根目录使用 Node.js 24 和 pnpm 11.5.3 管理工作区及 JS 依赖，Tauri 原生工程使用 Rust 1.92 或更高版本，以及 rustfmt 和 Clippy。macOS 开发需安装 Xcode Command Line Tools。
 
 从仓库根目录执行以下命令。
 
@@ -100,6 +100,8 @@ Agent Server 可部署于本机或可访问的私有网络。Web GUI 可由 Agen
 | `pnpm dev:web` | 在浏览器中开发共享 GUI |
 | `pnpm typecheck` | 检查工作区 TypeScript 类型 |
 | `pnpm test` | 运行工作区单元测试 |
+| `pnpm format` | 格式化工作区代码 |
+| `pnpm check` | 运行各模块的格式检查、静态检查、类型检查和单元测试 |
 | `pnpm build:web` | 构建共享 GUI |
 | `pnpm build:desktop` | 构建当前平台的原生应用与安装包 |
 | `pnpm build:desktop --bundles app` | macOS 仅生成 `.app` 应用 |
