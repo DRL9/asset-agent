@@ -1,6 +1,6 @@
 # 架构设计
 
-当前处于 V0 骨架阶段。采用本地优先、支持私有服务部署的架构，由跨平台 TypeScript Agent Core 承担研究任务执行，由 Plugin Runtime 负责应用服务装配及插件生命周期。
+当前处于 V1 工程初始化阶段。采用本地优先、支持私有服务部署的架构，由跨平台 TypeScript Agent Core 承担研究任务执行，由 Plugin Runtime 负责应用服务装配及插件生命周期。
 
 ## 1. 总体架构
 
@@ -69,23 +69,42 @@ Agent Server 可部署于本机或可访问的私有网络。Web GUI 可由 Agen
 | 模块 | 选型方向 |
 | --- | --- |
 | 核心语言 | TypeScript，面向 Node.js 和 WebView 的共享代码 |
-| 项目组织 | Monorepo，包含客户端、共享软件包及服务 |
+| 项目组织 | pnpm Workspace，包含客户端、共享软件包及服务 |
 | Plugin Runtime | 自主实现轻量 Context、Service 注册、Plugin 装配与生命周期管理 |
 | 本地 Agent Runtime | 直接调用模型 API，自主实现 Agent Loop |
-| Web GUI | React + TypeScript，作为 Agent Server 的浏览器交互层 |
+| Web GUI | React + TypeScript + Vite，作为共享 GUI 和 Agent Server 的浏览器交互层 |
 | 原生 GUI | Tauri 2，覆盖 macOS、Windows、Linux、Android、iOS，复用 React GUI |
 | 原生系统能力 | Tauri 插件及必要的 Rust、Swift、Kotlin 适配 |
-| CLI / TUI | TypeScript + Node.js |
-| Agent Server | TypeScript + Node.js |
+| CLI / TUI | TypeScript + Node.js 24 |
+| Agent Server | TypeScript + Node.js 24 |
 | 网络接口 | HTTP API + SSE 运行事件流 |
 | 会话存储 | 追加式 Session 事件日志，通过 Session Store 接口接入本地存储，SQLite 为初步方案 |
 | 凭据存储 | 平台安全存储或私有服务端配置 |
 | 金融研究 | 通用能力优先采用 TypeScript；专业计算通过 Python、已有服务、MCP 复用 |
 | Agent 框架 | V1 自主实现核心机制，后续按需求评估 LangChain.js、LangGraph.js 等框架 |
 
-模型供应商和模型 SDK、Node.js 版本、Monorepo 工具链、具体 HTTP 框架、组件库和存储实现等在对应迭代确定。V1 优先探索一个支持 Tool Calling 和流式输出的可配置模型接口。
+模型供应商和模型 SDK、具体 HTTP 框架、组件库和存储实现等在对应迭代确定。V1 优先探索一个支持 Tool Calling 和流式输出的可配置模型接口。
 
 引入 TypeScript 第三方依赖时，需要针对实际运行环境验证包的兼容性。Node.js 依赖和原生系统能力集中在对应适配层。
+
+### 开发环境
+
+根目录使用 Node.js 24 和 pnpm 11.5.3 管理工作区及 JS 依赖，Tauri 原生工程使用 Rust 1.92 或更高版本。macOS 开发需安装 Xcode Command Line Tools。
+
+从仓库根目录执行以下命令。
+
+| 命令 | 用途 |
+| --- | --- |
+| `pnpm install` | 安装工作区依赖 |
+| `pnpm dev:desktop` | 启动桌面客户端和 Vite 开发服务器 |
+| `pnpm dev:web` | 在浏览器中开发共享 GUI |
+| `pnpm typecheck` | 检查工作区 TypeScript 类型 |
+| `pnpm test` | 运行工作区单元测试 |
+| `pnpm build:web` | 构建共享 GUI |
+| `pnpm build:desktop` | 构建当前平台的原生应用与安装包 |
+| `pnpm build:desktop --bundles app` | macOS 仅生成 `.app` 应用 |
+
+桌面端开发与 Web 开发共用 `127.0.0.1:1420` 的 Vite 开发服务，每次使用其中一个开发命令。原生应用的生产构建由 Tauri 调用 Vite 编译共享 GUI，并将 `apps/web/dist/` 随原生应用打包。
 
 ## 4. 模块职责与依赖
 

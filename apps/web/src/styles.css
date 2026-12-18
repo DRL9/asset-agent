@@ -1,0 +1,45 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172b28;
+  background: #f7f9f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+}
+
+.welcome {
+  display: grid;
+  place-content: center;
+  min-height: 100svh;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.welcome h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+
+.welcome p {
+  margin: 12px 0 0;
+  color: #526662;
+  font-size: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: #edf4f1;
+    background: #172724;
+  }
+
+  .welcome p {
+    color: #a4b7b1;
+  }
+}

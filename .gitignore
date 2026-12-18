@@ -2,10 +2,14 @@
 .env.*
 !.env.example
 node_modules/
+.pnpm-store/
 dist/
 coverage/
+apps/web/.vitest/
 *.tsbuildinfo
 target/
+apps/native/src-tauri/gen/schemas/
+/.cargo/config.toml
 .venv/
 __pycache__/
 *.py[cod]

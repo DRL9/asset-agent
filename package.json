@@ -1,0 +1,17 @@
+{
+  "name": "asset-agent",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.5.3",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:desktop": "pnpm --filter @asset-agent/native dev",
+    "build:desktop": "pnpm --filter @asset-agent/native build",
+    "dev:web": "pnpm --filter @asset-agent/web dev",
+    "build:web": "pnpm --filter @asset-agent/web build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test"
+  }
+}

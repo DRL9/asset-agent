@@ -1,0 +1,19 @@
+[package]
+name = "asset-agent"
+version = "0.1.0"
+description = "Asset Agent desktop application"
+edition = "2021"
+rust-version = "1.92"
+
+[lib]
+name = "asset_agent_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }

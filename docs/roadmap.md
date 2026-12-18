@@ -17,7 +17,8 @@
 
 ### V1.1 · Plugin Runtime、Agent Core 与 CLI
 
-- [ ] 确定 Monorepo 工具链、开发环境及首个模型 API。
+- [x] 确定 Monorepo 工具链及基础开发环境（Node.js 24、pnpm Workspace）。
+- [ ] 确定首个模型 API。
 - [ ] 实现最小 Plugin Runtime，支持根 Context、Service 注册与查找、Plugin 注册、依赖校验、激活和释放。
 - [ ] 使用静态 Plugin 列表和模拟能力验证启动顺序、缺失依赖、部分激活失败后的资源回滚及正常关闭。
 - [ ] 支持配置模型 API 地址、认证信息、模型标识，以及模型连通性验证。
@@ -43,7 +44,7 @@
 
 ### V1.3 · 独立跨平台 APP
 
-- [ ] 使用 Tauri 2 复用共享 React GUI。
+- [x] 初始化 Tauri 2 桌面工程，复用 React + Vite GUI，验证 macOS ARM64 开发启动、Vite 热更新事件与 `.app` 构建。
 - [ ] 完成 APP 内置 Plugin Runtime 装配、Agent 服务启动、原生网络与本地存储适配。
 - [ ] 实现模型配置界面及凭据的安全存储。
 - [ ] 支持 APP 在设备上独立运行及连接私有 Agent Server。
