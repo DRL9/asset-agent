@@ -1,6 +1,6 @@
 # 工具与插件设计
 
-Asset Agent 通过统一工具协议开放金融研究能力。内置能力由 [Plugin Runtime](runtime.md) 静态装配，用户可配置的 MCP、API 与研究插件随需求逐步引入。Agent Runtime 通过 Tool Registry 发现并执行工具。
+Asset Agent 通过统一工具协议开放金融研究能力。`packages/` 定义共享能力接口并提供可复用实现，`plugins/` 将能力接入 [Plugin Runtime](runtime.md)，包括装配入口和插件特有的领域扩展。用户可配置的 MCP、API 与研究插件随需求逐步引入。Agent Runtime 通过 Tool Registry 发现并执行工具。
 
 ## 1. 职责关系
 
@@ -11,11 +11,11 @@ flowchart TD
     Executor --> Registry
 
     Manager[Plugin Manager] --> Runtime[Plugin Runtime]
-    Runtime -->|激活与释放| Builtin[内置工具插件]
+    Runtime -->|激活与释放| CorePlugin[基础服务及工具插件]
     Runtime -->|激活与释放| Research[研究插件]
     Runtime -->|装配连接| MCP[MCP Client]
     Runtime -->|装配适配器| API[私有 API 适配器]
-    Builtin --> Registry
+    CorePlugin --> Registry
     Research --> Registry
     MCP --> Registry
     API --> Registry
@@ -28,7 +28,7 @@ flowchart TD
 
 | 模块 | 职责 |
 | --- | --- |
-| Plugin Runtime | 管理内置及已选插件的激活、服务装配、资源所有权与释放。 |
+| Plugin Runtime | 管理已选插件的激活、服务装配、资源所有权与释放。 |
 | Tool Registry | 注册、查询和发现可用工具，向 Agent 提供工具定义及对应执行入口。 |
 | Tool Executor | 通过统一执行流水线完成参数校验、可用性与权限检查、工具执行和结果标准化。 |
 | Plugin Manager | 管理插件的发现、配置、安装、版本与启用选择，将 Runtime 中的激活和释放委托给 Plugin Runtime。 |
@@ -81,7 +81,7 @@ flowchart TD
 
 | 类型 | 能力来源 | 示例 |
 | --- | --- | --- |
-| 内置插件 | 随 APP 或 Agent Server 分发的工具与研究能力 | 基础财务指标、收益计算 |
+| 基础服务插件 | `plugins/` 中随 APP 或 Agent Server 分发的服务与能力装配入口 | Agent、模型、Session Store、工具及研究能力 |
 | MCP 插件 | 用户配置的本地或私有 MCP Server | Python 股票分析、QuantLib 债券分析 |
 | API 插件 | 对已有系统或服务的适配 | 已有基本面数据库、股票筛选服务 |
 | Skill | 研究知识、操作流程和分析规范 | 五规则分析 Skill |
@@ -89,7 +89,9 @@ flowchart TD
 
 一个插件可以组合多种能力。例如“股票基本面研究”插件可提供财务数据查询与分析工具、五规则分析 Skill，以及基于同一结构化结果呈现的财务报表界面。
 
-V1 内置 Plugin 通过代码声明自身标识、服务依赖和激活入口，由 Plugin Runtime 管理资源注册与释放。已有模型、会话、平台与工具模块可以提供其装配入口。用于安装和分发的研究插件描述文件、版本及配置结构随 V2 插件管理功能确定。
+V1 项目内 Plugin 通过代码声明自身标识、服务依赖和激活入口，由 Plugin Runtime 管理资源注册与释放。其入口直接位于 `plugins/`，依赖 `packages/` 对应模块的公开接口和实现，负责构造实例、注册服务或工具及管理资源。独立研究插件可包含领域实现、数据源适配或 MCP/API 连接能力。用于安装和分发的插件来源、描述文件、版本及配置结构随实际插件管理需求确定。
+
+Plugin 的文件组织及示例见 [Plugin Runtime 设计](runtime.md#3-plugin-装配)。
 
 ### Python 插件目录
 
@@ -97,6 +99,7 @@ V1 内置 Plugin 通过代码声明自身标识、服务依赖和激活入口，
 
 ```text
 plugins/
+├── agent.ts                # TypeScript 插件装配入口示例
 ├── market-data/
 │   ├── pyproject.toml
 │   └── src/market_data/     # 多数据源接入和统一数据服务
@@ -109,7 +112,7 @@ plugins/
     └── src/bond_research/   # Python 债券定价及风险分析
 ```
 
-以上为后续可能采用的插件结构示例。通用 TypeScript 金融计算与内置工具放在 `packages/research/`。已有独立的 Python 研究项目可直接提供 MCP 或 API，由 Asset Agent 配置接入。
+以上为后续可能采用的插件结构示例。通用 TypeScript 金融计算与研究工具实现放在 `packages/research/`，随产品分发的研究工具通过 `plugins/` 的 Plugin 入口注册。已有独立的 Python 研究项目可直接提供 MCP 或 API，由 Asset Agent 配置接入。
 
 ### 统一金融数据插件
 
@@ -136,7 +139,7 @@ market-data/
 
 ## 5. 跨平台与数据约定
 
-- 内置插件应按目标运行平台验证依赖。移动端和其他受限运行环境能通过私有 API 或 MCP 接入其无法直接执行的能力。
+- 项目插件应按目标运行平台验证依赖。移动端和其他受限运行环境能通过私有 API 或 MCP 接入其无法直接执行的能力。
 - Python 工具与系统相关库可以在用户控制的运行环境中独立运行，由 Agent 通过约定接口调用。
 - 工具发现与执行受用户配置和运行环境的实际可用能力约束，加载成功后再向模型提供其定义。
 - 外部工具、传输范围、数据访问与认证由用户配置。默认使用内置工具和私有数据能力，金融工具以只读研究为主。
@@ -145,6 +148,6 @@ market-data/
 
 ## 6. 迭代计划
 
-- V1：通过静态内置 Plugin 装配 Tool Registry、固定三阶段工具执行流水线及少量金融工具，将工具调用与结果记录到 Session，验证关闭或激活失败时的注册清理。
+- V1：通过静态 Plugin 装配 Tool Registry、固定三阶段工具执行流水线及少量金融工具，将工具调用与结果记录到 Session，验证关闭或激活失败时的注册清理。
 - V2：接入 Skills、MCP、私有 API 与插件管理，复用现有研究能力。
 - V3 及后续：按实际需求支持更完善的插件配置、权限、版本管理及交互组件。

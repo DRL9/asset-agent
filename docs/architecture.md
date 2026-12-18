@@ -18,10 +18,11 @@ flowchart TD
     Local --> Runtime[Plugin Runtime / Context]
     Hosted --> Runtime
 
-    Runtime -->|装配| Core[共享 Agent Core]
-    Runtime -->|装配| Models[Model Provider 接口]
-    Runtime -->|装配| Tools[Tool Registry / Execution Pipeline]
-    Runtime -->|装配| Storage[Session Store Provider]
+    Runtime -->|激活| Plugins[plugins/]
+    Plugins -->|装配与注册| Core[共享 Agent Core]
+    Plugins -->|装配与注册| Models[Model Provider 接口]
+    Plugins -->|装配与注册| Tools[Tool Registry / Execution Pipeline]
+    Plugins -->|装配与注册| Storage[Session Store Provider]
     Core -->|使用接口| Models
     Core -->|调用工具| Tools
     Core --> Session[Session 事件与状态投影]
@@ -38,7 +39,7 @@ flowchart TD
 
 - Agent Core 使用平台无关的 TypeScript，能够在 Node.js 与 APP 的 WebView 环境中运行。通过接口注入网络、文件、存储、系统能力及工具实现。
 - Agent Core 的执行、消息、工具编排与事件机制独立于 React、Tauri、HTTP 服务和具体数据库。
-- Plugin Runtime 负责 Context、Service、Plugin 装配及生命周期管理。可替换能力通过 Provider 接口接入，Plugin 通过 Context 注册服务并向消费方提供接口实现。
+- Plugin Runtime 负责 Context、Service、Plugin 装配及生命周期管理。共享能力实现位于 `packages/`，项目内 Plugin 的装配入口统一位于 `plugins/`，通过 Context 注册并管理服务。
 - Session 以有序的追加式事件日志记录研究过程，根据事件投影出会话历史和运行状态。工具调用经过统一执行流水线，并将最终结果记录到 Session。
 - 客户端通过统一 Agent 接口访问会话、运行任务和订阅事件。本地采用直接调用的适配器，远程采用 Agent Server API 的适配器。
 - Web GUI 是 Agent Server 的交互入口，由服务执行 Agent Loop、持久化及工具调用。
@@ -46,7 +47,7 @@ flowchart TD
 
 ### Plugin Runtime 与 Agent Runtime
 
-Plugin Runtime 是参考 Cordis 思想设计的轻量应用装配层，Agent Runtime 是由 Agent Core 提供的研究任务执行能力。两者通过内置 Plugin 装配，领域模块使用明确的接口及依赖。服务注册、Context 的作用域、启动依赖和资源释放见 [Plugin Runtime 设计](runtime.md)。
+Plugin Runtime 是参考 Cordis 思想设计的轻量应用装配层，Agent Runtime 是由 Agent Core 提供的研究任务执行能力。由 Plugin Runtime 激活 Agent Plugin 及其依赖，领域模块使用明确的接口及依赖。服务注册、Context 的作用域、启动依赖和资源释放见 [Plugin Runtime 设计](runtime.md)。
 
 ## 2. 运行与部署方式
 
@@ -98,11 +99,28 @@ Agent Server 可部署于本机或可访问的私有网络。Web GUI 可由 Agen
 | `packages/agent-core/` | Agent Loop、Session 事件协议与投影、Session Store 接口、运行状态与终止条件；后续扩展上下文、记忆和任务编排。 |
 | `packages/model-providers/` | Model Provider 接口、模型配置、请求响应映射、流式输出、工具调用协议与不同供应商的适配。 |
 | `packages/tools/` | Tool Registry、工具定义、统一 Tool Execution Pipeline 及后续的 MCP 工具接入。 |
-| `packages/research/` | TypeScript 实现的共享金融领域模型、通用计算、数据适配及内置工具。 |
+| `packages/research/` | TypeScript 实现的共享金融领域模型、通用计算、数据适配及研究工具实现。 |
 | `packages/platform/` | Session Store 及凭据、文件、网络、系统能力等平台 Provider 的实现，区分 Node.js 与原生 APP。 |
 | `packages/client-sdk/` | 统一 Agent 客户端接口、本地调用与远程 HTTP/SSE 适配、客户端事件处理。 |
-| `plugins/` | 按研究领域组织插件，包含可选的独立 Python MCP/API 服务、工具接入配置、Skills 及交互资源。 |
+| `plugins/` | 项目内 Plugin 装配入口及按能力组织的复杂插件，包含 Agent、模型、Session、工具、平台能力，以及可选的 Python MCP/API 服务、Skills 和交互资源。 |
 | `tests/` | 跨模块集成、多端协议及完整研究流程验证。 |
+
+### Package 与 Plugin 的职责边界
+
+Package 负责定义能力接口、提供可独立使用和复用的实现；Plugin 负责将能力接入 Runtime。对应 `packages/` 和 `plugins/` 两个目录。轻量装配入口可直接使用文件，复杂插件按能力建立子目录，允许包含插件自身特有的领域实现。跨插件共享的能力应由对应 Package 提供。
+
+```mermaid
+flowchart TD
+    Apps[apps/ 应用入口] --> Plugins[plugins/ 项目插件]
+    Apps --> Runtime[packages/plugin-runtime/]
+    Plugins --> Runtime
+    Plugins --> Packages[packages/ 可复用能力]
+    Apps --> SDK[packages/client-sdk/]
+```
+
+依赖由应用入口指向 Plugin 及共享 Package，由 Plugin 指向所需 Package。Package 之间按相应能力接口依赖。Plugin 的装配入口负责声明依赖、构造服务、注册能力和资源清理，Agent Loop、模型适配、工具执行、数据计算等共享实现由相应 Package 提供。具体插件入口示例见 [Plugin Runtime 设计](runtime.md#3-plugin-装配)。
+
+例如 `packages/agent-core/` 提供 Agent 接口及执行能力，`plugins/agent.ts` 将其装配为 Agent Service；`packages/model-providers/` 提供模型接口及适配实现，`plugins/model.ts` 根据运行配置选择 Provider 并注册模型服务。
 
 ### Provider 接口与能力组织
 
@@ -123,7 +141,7 @@ flowchart LR
     Runtime -->|通过 Plugin 注入接口实现| Consumer
 ```
 
-V1 使用 TypeScript 接口与显式选择的内置 Plugin 列表。运行入口根据本地或服务运行环境选择 Provider，由 Plugin Runtime 校验依赖、装配服务并管理释放。Plugin 从 Context 解析依赖，再通过显式参数构造 Agent Core 等领域模块。需要多个模型或金融数据来源时，由对应能力模块维护可用 Provider 的选择和路由逻辑。
+V1 使用 TypeScript 接口与 `plugins/` 中显式选择的项目 Plugin 列表。运行入口根据本地或服务运行环境选择 Provider，由 Plugin Runtime 校验依赖、装配服务并管理释放。Plugin 从 Context 解析依赖，再通过显式参数构造 Agent Core 等共享领域模块。需要多个模型或金融数据来源时，由对应能力模块维护可用 Provider 的选择和路由逻辑。
 
 在本仓库新增的专业 Python 分析能力放在 `plugins/<plugin-name>/`，采用独立的 Python 项目结构与依赖管理，通过本地或私有 MCP/API 暴露工具。已有独立金融分析项目可以保持原有部署方式，由 Asset Agent 接入其接口。示例见 [工具与插件设计](plugins.md)。
 

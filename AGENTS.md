@@ -9,7 +9,8 @@
 ## 架构约束
 
 - TypeScript Monorepo，React + Tauri 2 用于 GUI，Node.js 用于 CLI 和 Agent Server。原生系统能力通过平台适配实现。
-- `apps/` 存放客户端与服务，`packages/` 存放共享 TypeScript 模块，`plugins/` 存放领域插件及独立 Python 工具，`tests/` 存放跨模块验证。
+- `apps/` 存放客户端与服务入口，`packages/` 定义能力接口并提供可独立复用的实现，`plugins/` 负责将能力接入 Runtime，`tests/` 存放跨模块验证。
+- 项目内 Plugin 直接位于 `plugins/`，负责解析依赖、构造实例、注册能力及管理生命周期。插件特有的领域能力可在插件内部实现，跨插件共享的能力归入 `packages/`。应用与插件通过公开接口依赖共享包，共享包保持独立于应用和插件装配。
 - 共享金融研究能力位于 `packages/research/`。专业 Python 工具按插件独立管理，通过私有 API 或 MCP 接入。
 - `packages/agent-core/` 保持平台无关；React、HTTP、数据库、Node.js/Tauri 专属 API 通过对应入口或适配层接入。依赖须验证目标 Node.js / WebView 环境兼容性。
 - `packages/plugin-runtime/` 是平台无关的通用 Context、Service 装配及 Plugin 生命周期模块。可替换能力通过 Provider 接口暴露；Plugin 装配具体实现，领域模块依赖接口。

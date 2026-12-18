@@ -4,7 +4,7 @@ Plugin Runtime 是 Asset Agent 的共享应用装配和生命周期管理模块�
 
 本地 APP、CLI 与 Agent Server 通过同一套 Plugin Runtime 装配所需服务。Agent Core 负责 Agent Loop、Session 和研究任务的执行，Plugin Runtime 负责让这些服务及其扩展在对应运行环境中可用。
 
-`packages/plugin-runtime/` 保持通用且平台无关，业务服务定义与具体实现分别位于对应能力模块，平台相关的装配由应用入口完成。
+`packages/plugin-runtime/` 保持通用且平台无关。共享能力的接口与可复用实现位于对应的 `packages/` 模块，项目内 Plugin 位于 `plugins/`，负责将能力装配接入 Runtime。插件特有的领域实现可以随插件组织。应用入口负责选择待激活的 Plugin 及运行环境配置。
 
 设计参考 [Cordis](https://github.com/cordiverse/cordis) 的 Context、Service、Plugin 与可释放资源思想，自主实现当前产品需要的最小运行时能力。
 
@@ -48,22 +48,36 @@ Runtime Context 用于组织服务与资源作用域。大模型推理所需的�
 
 ## 3. Plugin 装配
 
-Plugin 是运行时组合单元。首期 Plugin 需要有稳定的标识、声明所需的 Service，并在激活时注册自身服务、工具或其他能力，同时提供相应的清理行为。运行入口根据配置显式选择内置 Plugin 及其 Provider。
+Plugin 是运行时组合单元。首期 Plugin 需要有稳定的标识、声明所需的 Service，并在激活时注册自身服务、工具或其他能力，同时提供相应的清理行为。运行入口根据配置显式选择项目 Plugin 及其 Provider。
 
-一个最小的内置 Agent 应用可以按下表顺序装配。
+一个最小的 Agent 应用可以按下表顺序装配。
 
-| Plugin | 提供或注册的能力 | 主要依赖 |
-| --- | --- | --- |
-| Platform Plugin | 运行环境所需的网络、文件、凭据管理能力 | 对应平台实现 |
-| Model Plugin | 模型调用服务及已配置的模型 Provider | 网络、凭据服务 |
-| Session Plugin | Session Store | 本地存储实现 |
-| Tool Plugin | Tool Registry 与 Tool Executor | 相应工具所需能力 |
-| Research Plugin（可选） | 内置研究工具 | Tool Registry 及所需金融能力 |
-| Agent Plugin | 供客户端使用的 Agent Runtime 入口 | 模型、Session Store、工具服务 |
+| Plugin 入口 | 对应 Package | 提供或注册的能力 | 主要依赖 |
+| --- | --- | --- | --- |
+| `platform.ts` | `packages/platform/` | 网络、文件、凭据及平台能力 | 对应平台实现 |
+| `model.ts` | `packages/model-providers/` | 模型服务与已配置的 Model Provider | 网络、凭据服务 |
+| `session.ts` | `packages/agent-core/`、`packages/platform/` | Session Store | 本地存储实现 |
+| `tools.ts` | `packages/tools/` | Tool Registry 与 Tool Executor | 相应工具所需能力 |
+| `research.ts`（可选） | `packages/research/` | 内置研究工具 | Tool Registry 及所需金融能力 |
+| `agent.ts` | `packages/agent-core/` | 供客户端使用的 Agent Service | 模型、Session Store、工具服务 |
 
-这些 Plugin 可以由现有功能模块提供轻量的装配入口，首期保持现有包结构。金融研究工具、Skills、MCP/API 能力作为后续业务插件按需加入。
+项目 Plugin 直接放在 `plugins/` 下，轻量装配入口使用普通 TypeScript 文件，复杂领域能力采用独立子目录。首期静态选择项目内插件，未来接入第三方插件时再按实际安装和分发需求管理其来源。
 
-V1 使用按显式顺序激活的内置 Plugin 列表，激活前确认依赖就绪即可。动态插件发现、自动依赖排序、运行时更换 Provider、配置更新和热加载随实际需求逐步演进。
+```text
+plugins/
+├── platform.ts
+├── model.ts
+├── session.ts
+├── tools.ts
+├── research.ts
+├── agent.ts
+├── market-data/            # 可选的独立金融数据插件
+└── stock-research/         # 可选的独立研究插件
+```
+
+该目录为后续实现示例。例如 `plugins/agent.ts` 从 Context 解析依赖，以显式参数构造 `packages/agent-core/` 提供的 Agent 实例，并注册 Agent Service 及关闭所需的清理行为。共享的 Agent 执行逻辑保留在 Package，可脱离 Plugin Runtime 单独测试使用。其他 Plugin 遵循相同的组织方式。
+
+V1 的应用入口显式选择 `plugins/` 中适用的 Plugin 并按顺序激活，激活前确认依赖就绪即可。Plugin 根据应用配置装配对应 Provider，动态插件发现、自动依赖排序、运行时更换 Provider、配置更新和热加载随实际需求逐步演进。
 
 V2 计划中的 Plugin Manager 负责插件的描述、发现、配置、安装及启用选择，并委托 Plugin Runtime 执行激活与释放。MCP/API 插件在 Runtime 中注册相应的连接适配器，外部服务本身可以保持独立部署。
 

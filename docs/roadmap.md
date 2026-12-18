@@ -9,7 +9,7 @@
 - [x] 建立 TypeScript Monorepo 目录骨架、项目说明和开发约定。
 - [x] 明确共享 Agent Runtime、客户端、工具插件及金融研究的职责边界。
 - [x] 明确 Provider 接口、基于事件的 Session 和工具执行流水线设计。
-- [x] 明确 Plugin Runtime、Context、Service、Plugin 及生命周期设计。
+- [x] 明确 Plugin Runtime、Context、Service、Plugin、生命周期及插件目录边界。
 
 ## V1 · 跨平台基础 Agent
 
@@ -18,7 +18,7 @@
 ### V1.1 · Plugin Runtime、Agent Core 与 CLI
 
 - [ ] 确定 Monorepo 工具链、开发环境及首个模型 API。
-- [ ] 实现最小 Plugin Runtime，支持根 Context、Service 注册与查找、内置 Plugin 注册、依赖校验、激活和释放。
+- [ ] 实现最小 Plugin Runtime，支持根 Context、Service 注册与查找、Plugin 注册、依赖校验、激活和释放。
 - [ ] 使用静态 Plugin 列表和模拟能力验证启动顺序、缺失依赖、部分激活失败后的资源回滚及正常关闭。
 - [ ] 支持配置模型 API 地址、认证信息、模型标识，以及模型连通性验证。
 - [ ] 实现 Model Provider 接口和首个模型适配器，通过 Plugin 装配模拟或真实模型 Provider。
@@ -26,7 +26,7 @@
 - [ ] 实现模型消息、流式输出与工具调用解析，区分持久会话事件与实时运行事件。
 - [ ] 实现 Tool Registry 与 Pre-execute / Execute / Post-execute 三阶段执行流水线，校验参数及工具可用性，将调用与结果追加到 Session。
 - [ ] 实现 Agent Loop 的 Turn、Step 和事件反馈，处理模型及工具异常、任务取消和终止。
-- [ ] 将模型、Session Store、工具及 Agent Runtime 封装为内置 Plugin，建立 CLI 本地运行入口以及基础配置和会话存储。
+- [ ] 在 `plugins/` 为平台、模型、Session Store、工具及 Agent Runtime 建立 Plugin 装配入口，复用 `packages/` 中的接口及实现，建立 CLI 本地运行入口以及基础配置和会话存储。
 - [ ] 实现少量内置的金融数据查询或计算工具，跑通最小研究场景。
 
 验收条件：CLI 通过 Plugin Runtime 装配并启动 Agent 服务，使用用户配置的模型 API 完成包含工具调用的研究任务。更换 Provider 时 Agent Core 的消费逻辑保持一致，激活失败或关闭 Runtime 时已注册的资源可正常释放，工具错误能够通过统一流水线反馈。关闭并重新打开会话可通过 Session 日志重建已提交状态。
