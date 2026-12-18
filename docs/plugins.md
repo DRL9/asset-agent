@@ -1,33 +1,43 @@
 # 工具与插件设计
 
-Asset Agent 通过统一工具协议开放金融研究能力。用户可以逐步获得更多领域工具，Agent Runtime 通过注册和执行接口使用它们。插件化能力在基础 Tool Calling 验证后逐步引入。
+Asset Agent 通过统一工具协议开放金融研究能力。内置能力由 [Plugin Runtime](runtime.md) 静态装配，用户可配置的 MCP、API 与研究插件随需求逐步引入。Agent Runtime 通过 Tool Registry 发现并执行工具。
 
 ## 1. 职责关系
 
 ```mermaid
 flowchart TD
     Agent[Agent Runtime] --> Registry[Tool Registry]
-    Agent --> Executor[Tool Executor]
+    Agent --> Executor[Tool Execution Pipeline]
     Executor --> Registry
 
-    Builtin[内置工具] --> Registry
-    Plugin[Plugin Manager] --> Registry
-    MCP[MCP Client] --> Registry
-    API[私有 API 适配器] --> Registry
+    Manager[Plugin Manager] --> Runtime[Plugin Runtime]
+    Runtime -->|激活与释放| Builtin[内置工具插件]
+    Runtime -->|激活与释放| Research[研究插件]
+    Runtime -->|装配连接| MCP[MCP Client]
+    Runtime -->|装配适配器| API[私有 API 适配器]
+    Builtin --> Registry
+    Research --> Registry
+    MCP --> Registry
+    API --> Registry
 
-    Plugin --> Skills[Skills]
-    Plugin --> UI[可选交互资源]
+    Research --> Skills[Skills]
+    Research --> UI[可选交互资源]
+    Executor --> Tool[Tool 实现]
+    Tool --> Provider[金融或平台 Provider]
 ```
 
 | 模块 | 职责 |
 | --- | --- |
+| Plugin Runtime | 管理内置及已选插件的激活、服务装配、资源所有权与释放。 |
 | Tool Registry | 注册、查询和发现可用工具，向 Agent 提供工具定义及对应执行入口。 |
-| Tool Executor | 校验参数、检查工具可用性与权限、执行工具、处理结果和错误。 |
-| Plugin Manager | 管理插件配置、启用状态、版本与生命周期，将插件中可用的能力注册至 Runtime。 |
+| Tool Executor | 通过统一执行流水线完成参数校验、可用性与权限检查、工具执行和结果标准化。 |
+| Plugin Manager | 管理插件的发现、配置、安装、版本与启用选择，将 Runtime 中的激活和释放委托给 Plugin Runtime。 |
 | Skills | 封装投资研究领域知识、操作流程、分析约定，并按需加载到 Agent 上下文。 |
 | MCP Client | 发现已配置 MCP Server 暴露的能力并执行工具调用。 |
 
-Tool Registry 与模型、GUI 和插件分发方式保持独立。Plugin Manager、MCP Client 和 Skills 加载能力随 V2 实际接入需求实现。
+Tool Registry 与模型、GUI 和插件分发方式保持独立。工具注册具有明确的撤销入口，由贡献工具的 Plugin 持有，并在 Plugin Context 释放时清理。Plugin Manager、MCP Client 和 Skills 加载能力随 V2 实际接入需求实现。
+
+工具作为 Provider 能力的消费方，将领域能力转换为模型可理解的工具定义和结果。Provider 接口归对应能力模块所有，具体实现由 Plugin 通过 Context 装配。多个工具可以共同使用同一个金融数据或运行环境 Provider。
 
 ## 2. Tool 设计
 
@@ -38,11 +48,36 @@ V1 的工具定义至少表达以下信息。
 - 工具执行结果和错误形式。
 - 必要的能力要求，例如使用本地文件、只读金融数据或访问用户已配置的服务。
 
-Tool Executor 通过注册信息调用工具，在统一的执行过程中完成输入校验和错误处理，向 Agent 返回与原始调用关联的结果。同一工具结果可以用于 GUI 展示、CLI 输出和 Agent 的后续推理。
+Agent 在每个 Step 开始时获取当前可用的工具定义，发送给模型。实际请求工具时，通过 Tool Executor 校验调用所对应的定义，并复核当前可用性及权限。
 
 金融研究工具优先返回结构化数据、来源、时间、数据口径与计算结果，保留必要的计算依据。明确缺失数据、来源冲突及分析假设，禁止编造金融数据或工具结果。
 
-## 3. 插件能力
+## 3. Tool Execution Pipeline
+
+统一工具流水线由三个固定阶段组成。初期通过简单函数调用串联，新增工具只需实现自己的定义和执行入口。
+
+```mermaid
+flowchart TD
+    A[Agent 记录 tool/call] --> B[Pre-execute]
+    B -->|允许执行| C[Execute]
+    B -->|校验失败、拒绝或取消| D[Post-execute]
+    C -->|成功、异常或中断| D
+    D --> E[返回统一结果]
+    E --> F[Agent 记录 tool/result]
+    F --> G[Session 投影 / 后续推理 / GUI / CLI]
+```
+
+| 阶段 | 职责 |
+| --- | --- |
+| Pre-execute | 查找当前步骤可用的工具、校验完整参数、检查能力、权限及取消状态。 |
+| Execute | 调用注册的工具实现，将取消信号传递给 Provider，并处理超时、异常或取消。V1 按顺序逐一执行工具调用。 |
+| Post-execute | 将成功、参数错误、拒绝、工具异常、超时或取消等情况转换为统一结构化结果，保留明确的工具调用标识及必要的错误信息。 |
+
+所有调用结果通过 Post-execute 统一返回。执行状态无法确认时应明确标识结果未知，保持失败信息的真实性。Agent Runtime 在流水线执行前追加 `tool/call`，在取得最终结果后追加 `tool/result`，并在后续推理中读取 Session 已提交的结果。
+
+后续需要加入人工审批、缓存策略、异步工具执行、执行统计或结果转换时，优先在合适的执行阶段扩展。通用中间件与动态钩子机制按真实使用需求引入。
+
+## 4. 插件能力
 
 | 类型 | 能力来源 | 示例 |
 | --- | --- | --- |
@@ -54,7 +89,7 @@ Tool Executor 通过注册信息调用工具，在统一的执行过程中完成
 
 一个插件可以组合多种能力。例如“股票基本面研究”插件可提供财务数据查询与分析工具、五规则分析 Skill，以及基于同一结构化结果呈现的财务报表界面。
 
-插件入口需要能够描述自身标识、版本、能力及配置需求。具体插件描述文件与加载协议在 V2 确定。V1 通过代码或配置注册内置工具，为后续扩展验证工具接口。
+V1 内置 Plugin 通过代码声明自身标识、服务依赖和激活入口，由 Plugin Runtime 管理资源注册与释放。已有模型、会话、平台与工具模块可以提供其装配入口。用于安装和分发的研究插件描述文件、版本及配置结构随 V2 插件管理功能确定。
 
 ### Python 插件目录
 
@@ -78,7 +113,7 @@ plugins/
 
 ### 统一金融数据插件
 
-`plugins/market-data/` 为计划中的共享金融数据插件，供股票、债券、基金及其他研究能力复用。AkShare 作为首批数据源之一，通过 Provider 接口接入，后续可以增加已有 MySQL 数据库、其他金融数据 API 或本地文件等来源。
+`plugins/market-data/` 为计划中的共享金融数据插件，供股票、债券、基金及其他研究能力复用。Market Data Provider 接口定义统一的数据查询契约，AkShare 作为首批 Provider 实现之一，后续可以增加已有 MySQL 数据库、其他金融数据 API 或本地文件等来源。数据服务消费这些 Provider 并完成标准化和融合，供 MCP/API 工具统一使用。
 
 ```text
 market-data/
@@ -99,7 +134,7 @@ market-data/
 
 早期先接入 AkShare 并验证统一数据模型，增加第二个 Provider 后再逐步验证真实数据的融合规则。目录内部划分是设计示例，随实际需求建立。
 
-## 4. 跨平台与数据约定
+## 5. 跨平台与数据约定
 
 - 内置插件应按目标运行平台验证依赖。移动端和其他受限运行环境能通过私有 API 或 MCP 接入其无法直接执行的能力。
 - Python 工具与系统相关库可以在用户控制的运行环境中独立运行，由 Agent 通过约定接口调用。
@@ -108,8 +143,8 @@ market-data/
 - 可选 GUI 资源使用结构化工具结果进行渲染；CLI 和仅支持文本的客户端仍能消费同一工具结果。
 - 插件扩展机制从内置注册、MCP 发现与配置逐步演进，分发、安装与动态代码加载方式在有实际需求时确定。
 
-## 5. 迭代计划
+## 6. 迭代计划
 
-- V1：完成 Tool Registry、Tool Executor 和少量内置金融工具。
+- V1：通过静态内置 Plugin 装配 Tool Registry、固定三阶段工具执行流水线及少量金融工具，将工具调用与结果记录到 Session，验证关闭或激活失败时的注册清理。
 - V2：接入 Skills、MCP、私有 API 与插件管理，复用现有研究能力。
 - V3 及后续：按实际需求支持更完善的插件配置、权限、版本管理及交互组件。

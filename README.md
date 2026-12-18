@@ -57,6 +57,7 @@ Asset Agent（资产研究助手）是一款面向股票、债券、基金、财
 | --- | --- |
 | [产品愿景](docs/vision.md) | 产品定位、应用场景与数据边界 |
 | [架构设计](docs/architecture.md) | 运行方式、系统架构与技术选型 |
+| [Plugin Runtime](docs/runtime.md) | 共享运行时、服务装配与插件生命周期设计 |
 | [工具与插件](docs/plugins.md) | 工具扩展及多数据源融合设计 |
 | [AGENTS.md](AGENTS.md) | AI Coding 协作与工程开发约定 |
 

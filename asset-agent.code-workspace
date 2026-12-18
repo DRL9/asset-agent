@@ -21,6 +21,10 @@
       "path": "apps/server"
     },
     {
+      "name": "📦 packages/plugin-runtime",
+      "path": "packages/plugin-runtime"
+    },
+    {
       "name": "📦 packages/agent-core",
       "path": "packages/agent-core"
     },

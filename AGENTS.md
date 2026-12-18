@@ -3,7 +3,7 @@
 ## 项目约定
 
 - 以用户当前任务和 [迭代路线](docs/roadmap.md) 为开发范围。
-- 按需查阅 [架构设计](docs/architecture.md)、[工具与插件](docs/plugins.md) 和 [产品愿景](docs/vision.md)。阶段计划和进度维护在迭代路线，技术决策维护在设计文档；AGENTS.md 随长期工程约定变化而更新。
+- 按需查阅 [架构设计](docs/architecture.md)、[Plugin Runtime](docs/runtime.md)、[工具与插件](docs/plugins.md) 和 [产品愿景](docs/vision.md)。阶段计划和进度维护在迭代路线，技术决策维护在设计文档；AGENTS.md 随长期工程约定变化而更新。
 - README 面向产品用户；编码约定放在 AGENTS.md，详细设计放在 docs/。代码使用英文命名，项目文档使用中文。
 
 ## 架构约束
@@ -12,14 +12,17 @@
 - `apps/` 存放客户端与服务，`packages/` 存放共享 TypeScript 模块，`plugins/` 存放领域插件及独立 Python 工具，`tests/` 存放跨模块验证。
 - 共享金融研究能力位于 `packages/research/`。专业 Python 工具按插件独立管理，通过私有 API 或 MCP 接入。
 - `packages/agent-core/` 保持平台无关；React、HTTP、数据库、Node.js/Tauri 专属 API 通过对应入口或适配层接入。依赖须验证目标 Node.js / WebView 环境兼容性。
+- `packages/plugin-runtime/` 是平台无关的通用 Context、Service 装配及 Plugin 生命周期模块。可替换能力通过 Provider 接口暴露；Plugin 装配具体实现，领域模块依赖接口。
+- Plugin 声明服务依赖，服务、工具和资源的注册具有明确的所有者与释放入口。激活失败或关闭时释放已获取的资源。
 - 独立 APP 内置 Runtime，CLI 支持本地运行；Web GUI 连接本地或私有 Agent Server。APP、CLI 亦可连接私有服务。
 - 本地与远程模式共享 Agent 接口、事件及工具结果协议。研究逻辑在 Runtime 或工具侧执行，GUI 负责交互和展示。
 
 ## Agent 与工具
 
 - 模型供应商、Base URL、认证、模型标识均可配置；协议差异封装于模型适配器。
+- Session 采用追加式持久事件记录及状态投影，模型输入与工具结果可回查。实时增量事件独立于持久事件，重放会话保持只读。
 - 维护消息顺序、工具调用标识和运行状态；正确处理参数增量、工具错误、模型失败、取消和任务终止。
-- Tool Registry 负责工具注册和发现，Tool Executor 负责参数校验、能力与权限检查、执行及结果反馈。仅注册当前环境可用的工具，结果应可被 GUI 和 CLI 共同消费。
+- Tool Registry 负责工具注册和发现，Tool Executor 统一经过 Pre-execute、Execute、Post-execute 阶段。Agent Runtime 记录工具调用及最终结果，GUI 和 CLI 共享结构化结果。
 
 ## 隐私与凭据
 
