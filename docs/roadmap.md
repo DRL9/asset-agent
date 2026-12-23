@@ -15,24 +15,17 @@
 
 ## V1 · 跨平台基础 Agent
 
-完成模型推理、Tool Calling 和自主实现的 Agent Loop，并将同一套能力逐步接入 CLI、Web 与原生 APP。
+完成模型推理、Tool Calling 和自主实现的 Agent Loop，并将同一套能力逐步接入 Web 与原生 APP。
 
-### V1.1 · CLI 研究助手
+### V1.1 · UI 基础与设计规范
 
-- [x] 确定 Monorepo 工具链及基础开发环境（Node.js 24、pnpm Workspace）。
-- [ ] 确定首个模型 API。
-- [ ] 实现最小 Plugin Runtime，支持根 Context、Service 注册与查找、Plugin 注册、依赖校验、激活和释放。
-- [ ] 使用静态 Plugin 列表和模拟能力验证启动顺序、缺失依赖、部分激活失败后的资源回滚及正常关闭。
-- [ ] 支持配置模型 API 地址、认证信息、模型标识，以及模型连通性验证。
-- [ ] 实现 Model Provider 接口和首个模型适配器，通过 Plugin 装配模拟或真实模型 Provider。
-- [ ] 实现基础 Session 事件协议、追加式日志和 Session Store 接口，通过已提交事件重建消息历史及运行状态。
-- [ ] 实现模型消息、流式输出与工具调用解析，区分持久会话事件与实时运行事件。
-- [ ] 实现 Tool Registry 与 Pre-execute / Execute / Post-execute 三阶段执行流水线，校验参数及工具可用性，将调用与结果追加到 Session。
-- [ ] 实现 Agent Loop 的 Turn、Step 和事件反馈，处理模型及工具异常、任务取消和终止。
-- [ ] 在 `plugins/` 为平台、模型、Session Store、工具及 Agent Runtime 建立 Plugin 装配入口，复用 `packages/` 中的接口及实现，建立 CLI 本地运行入口以及基础配置和会话存储。
-- [ ] 实现少量内置的金融数据查询或计算工具，跑通最小研究场景。
+以可运行的界面为载体，确定 GUI 的视觉方向、design tokens 与组件工程规范，供 Web 与原生 APP 共用。
 
-验收条件：CLI 通过 Plugin Runtime 装配并启动 Agent 服务，使用用户配置的模型 API 完成包含工具调用的研究任务。更换 Provider 时 Agent Core 的消费逻辑保持一致，激活失败或关闭 Runtime 时已注册的资源可正常释放，工具错误能够通过统一流水线反馈。关闭并重新打开会话可通过 Session 日志重建已提交状态。
+- [ ] 确定视觉方向并建立 design tokens。
+- [ ] 确立组件工程规范。
+- [ ] 以首个界面完成规范落地并沉淀规范文档。
+
+验收条件：首个界面以 mock 数据在浏览器中完整可用；design tokens 与组件规范以代码和文档落地，新界面无需重新决策即可直接复用。
 
 ### V1.2 · Web 图形界面
 
