@@ -9,9 +9,9 @@
 ## 文档维护
 
 - 文档唯一主源是本仓库 `docs/`，不以外部平台承载文档正文。总纲文档（vision / architecture / runtime / plugins）在大版本节点修订；[迭代路线](docs/roadmap.md) 是唯一进度源。
-- 迭代文档按 `docs/iterations/<大版本>/<小版本>-<大功能>/<序号>-<feature>/` 组织，如 `docs/iterations/v1/v1.1-ui-foundation/v1.1.1-model-settings/`。小版本号对应 roadmap 子阶段；目录名用英文 slug。小版本以用户视角的大功能命名（如 `web-gui`、`desktop-app`），基建型小版本可用模块名（如 `ui-foundation`），feature 优先以可验证的能力表述命名，纯基建单元可用模块名。
+- 迭代文档按 `docs/iterations/<大版本>/<小版本>-<大功能>/<序号>-<feature>/` 组织，如 `docs/iterations/v1/v1.1-model-settings/v1.1.1-settings-page/`。小版本号对应 roadmap 子阶段；目录名用英文 slug。小版本以用户视角的大功能命名（如 `model-settings`、`web-gui`、`desktop-app`），feature 优先以可验证的能力表述命名，纯基建单元可用模块名。
 - feature 编号在起草 PRD 时分配，废弃即烧号不回收，目录顺序保持真实演进顺序；单阶段编号逼近 x.9 视为阶段过大的信号，应拆分小版本。bugfix 接续序号并加 `fix-` 前缀（如 `v1.2.10-fix-session-replay/`），内容为一份 `fix.md`（根因、方案、验证）。
-- feature 目录内维护 `prd.md`（目标、场景、范围、验收清单）与 `design.md`（技术方案、接口/事件/数据结构、决策记录）。验收清单唯一归属 PRD：roadmap 中的细项在对应 PRD 起草时下移，roadmap 保留阶段目标、验收条件与 feature 索引链接。
+- feature 目录内维护 `prd.md`（目标、场景、范围、验收清单、产品级决策记录）与 `design.md`（技术方案、接口/事件/数据结构、技术决策记录）。PRD 只描述功能：技术方案、模块设计、视觉细则与测试策略一律不写入。验收清单唯一归属 PRD：roadmap 中的细项在对应 PRD 起草时下移，roadmap 保留阶段目标、验收条件与 feature 索引链接。
 - 目录编号是交付单元序号，与 `package.json` 及 git tag 的发布版本号相互独立。
 - PRD 与设计经用户确认后才开始对应编码；编码中的方案变更当场回写 `design.md` 决策记录；交付时更新 roadmap 进度并在 PRD 记录实际交付与验收结论，文档变更与代码变更进入同一或紧邻提交。
 
