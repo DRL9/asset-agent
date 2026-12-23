@@ -3,8 +3,17 @@
 ## 项目约定
 
 - 以用户当前任务和 [迭代路线](docs/roadmap.md) 为开发范围。
-- 按需查阅 [架构设计](docs/architecture.md)、[Plugin Runtime](docs/runtime.md)、[工具与插件](docs/plugins.md) 和 [产品愿景](docs/vision.md)。阶段计划和进度维护在迭代路线，技术决策维护在设计文档；AGENTS.md 随长期工程约定变化而更新。
+- 按需查阅 [架构设计](docs/architecture.md)、[Plugin Runtime](docs/runtime.md)、[工具与插件](docs/plugins.md) 和 [产品愿景](docs/vision.md)。阶段目标与进度索引维护在迭代路线，技术决策维护在设计文档，大功能与 feature 的 PRD 及设计维护在 `docs/iterations/`（约定见「文档维护」）；AGENTS.md 随长期工程约定变化而更新。
 - README 面向产品用户；编码约定放在 AGENTS.md，详细设计放在 docs/。代码使用英文命名，项目文档使用中文。
+
+## 文档维护
+
+- 文档唯一主源是本仓库 `docs/`，不以外部平台承载文档正文。总纲文档（vision / architecture / runtime / plugins）在大版本节点修订；[迭代路线](docs/roadmap.md) 是唯一进度源。
+- 迭代文档按 `docs/iterations/<大版本>/<小版本>-<大功能>/<序号>-<feature>/` 组织，如 `docs/iterations/v1/v1.1-cli-agent/v1.1.4-session-replay/`。小版本号对应 roadmap 子阶段；目录名用英文 slug。小版本以用户视角的大功能命名（如 `cli-agent`、`web-gui`、`desktop-app`），feature 优先以可验证的能力表述命名，纯基建单元可用模块名。
+- feature 编号在起草 PRD 时分配，废弃即烧号不回收，目录顺序保持真实演进顺序；单阶段编号逼近 x.9 视为阶段过大的信号，应拆分小版本。bugfix 接续序号并加 `fix-` 前缀（如 `v1.1.10-fix-session-replay/`），内容为一份 `fix.md`（根因、方案、验证）。
+- feature 目录内维护 `prd.md`（目标、场景、范围、验收清单）与 `design.md`（技术方案、接口/事件/数据结构、决策记录）。验收清单唯一归属 PRD：roadmap 中的细项在对应 PRD 起草时下移，roadmap 保留阶段目标、验收条件与 feature 索引链接。
+- 目录编号是交付单元序号，与 `package.json` 及 git tag 的发布版本号相互独立。
+- PRD 与设计经用户确认后才开始对应编码；编码中的方案变更当场回写 `design.md` 决策记录；交付时更新 roadmap 进度并在 PRD 记录实际交付与验收结论，文档变更与代码变更进入同一或紧邻提交。
 
 ## 架构约束
 

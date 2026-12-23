@@ -2,6 +2,8 @@
 
 以可验证的研究场景推进开发，优先建立一套能独立运行并跨端复用的 Agent 核心。客户端、插件、金融研究与任务能力随版本逐步扩展。
 
+大功能与 feature 的 PRD 与设计文档维护在 `docs/iterations/`（首个 PRD 起草时创建），结构、命名与编号约定见 [AGENTS.md](../AGENTS.md) 的「文档维护」。
+
 ## V0 · 项目初始化
 
 - [x] 确定产品定位及分阶段交付目标。
@@ -15,7 +17,7 @@
 
 完成模型推理、Tool Calling 和自主实现的 Agent Loop，并将同一套能力逐步接入 CLI、Web 与原生 APP。
 
-### V1.1 · Plugin Runtime、Agent Core 与 CLI
+### V1.1 · CLI 研究助手
 
 - [x] 确定 Monorepo 工具链及基础开发环境（Node.js 24、pnpm Workspace）。
 - [ ] 确定首个模型 API。
@@ -32,7 +34,7 @@
 
 验收条件：CLI 通过 Plugin Runtime 装配并启动 Agent 服务，使用用户配置的模型 API 完成包含工具调用的研究任务。更换 Provider 时 Agent Core 的消费逻辑保持一致，激活失败或关闭 Runtime 时已注册的资源可正常释放，工具错误能够通过统一流水线反馈。关闭并重新打开会话可通过 Session 日志重建已提交状态。
 
-### V1.2 · Agent Server 与 Web GUI
+### V1.2 · Web 图形界面
 
 - [ ] 定义统一 Agent 客户端接口、本地调用和远程 HTTP/SSE 适配，支持会话投影读取及运行事件订阅。
 - [ ] 实现 Agent Server，复用 Plugin Runtime 装配服务端能力，支持在电脑或私有服务器部署及访问。
@@ -53,7 +55,7 @@
 
 验收条件：用户在目标平台安装 APP，填写模型 API 地址、模型标识和所需认证信息，即可开始基础对话和使用内置工具。连接私有 Agent Server 时可使用服务侧研究能力和会话。
 
-## V2 · 上下文、Skills、MCP 与研究插件
+## V2 · 可扩展研究能力
 
 提升复杂金融研究中的信息组织能力，并扩展工具来源。
 
