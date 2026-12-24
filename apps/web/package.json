@@ -14,19 +14,24 @@
     "test": "vitest run",
     "test:watch": "vitest --watch",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "e2e": "playwright test",
     "preview": "vite preview"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.50.0",
     "@testing-library/dom": "^10.0.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.0.0",
+    "@testing-library/user-event": "^14.5.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/node": "^24.0.0",
     "@vitejs/plugin-react": "^5.0.0",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.0.0",

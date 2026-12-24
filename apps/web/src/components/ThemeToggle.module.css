@@ -1,0 +1,23 @@
+.toggle {
+  font: inherit;
+  font-size: var(--aa-text-sm);
+  color: var(--aa-label-secondary);
+  background: var(--aa-bg-surface);
+  border: 1px solid var(--aa-border-subtle);
+  border-radius: var(--aa-radius-sm);
+  padding: var(--aa-space-1) var(--aa-space-3);
+  cursor: pointer;
+  transition:
+    color var(--aa-duration-fast) var(--aa-ease),
+    border-color var(--aa-duration-fast) var(--aa-ease);
+}
+
+.toggle:hover {
+  color: var(--aa-label-primary);
+  border-color: var(--aa-border-default);
+}
+
+.toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--aa-focus-ring);
+}

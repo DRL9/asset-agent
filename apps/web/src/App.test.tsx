@@ -3,11 +3,12 @@ import { expect, test } from "vitest";
 
 import App from "./App";
 
-test("renders the Asset Agent welcome page", () => {
+// jsdom 环境下对相对地址的 fetch 会失败，页面进入加载失败态——正好覆盖断网路径。
+test("renders the model settings page", async () => {
   render(<App />);
-
   expect(
-    screen.getByRole("heading", { name: "Asset Agent" }),
+    screen.getByRole("heading", { name: "模型服务配置" }),
   ).toBeInTheDocument();
-  expect(screen.getByText("资产研究助手")).toBeInTheDocument();
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent("无法连接本地服务");
 });

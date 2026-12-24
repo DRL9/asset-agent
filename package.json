@@ -7,8 +7,10 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "pnpm --parallel --stream --filter @asset-agent/server --filter @asset-agent/web dev",
     "dev:desktop": "pnpm --filter @asset-agent/native dev",
     "build:desktop": "pnpm --filter @asset-agent/native build",
+    "dev:server": "pnpm --filter @asset-agent/server dev",
     "dev:web": "pnpm --filter @asset-agent/web dev",
     "build:web": "pnpm --filter @asset-agent/web build",
     "typecheck": "pnpm -r --if-present run typecheck",

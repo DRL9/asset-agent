@@ -1,0 +1,45 @@
+.region {
+  margin: 0;
+  padding: var(--aa-space-3) var(--aa-space-4);
+  border-radius: var(--aa-radius-md);
+  border: 1px solid transparent;
+}
+
+.message {
+  margin: 0;
+  font-size: var(--aa-text-md);
+  line-height: 1.5;
+}
+
+.running {
+  color: var(--aa-label-secondary);
+}
+
+.success {
+  color: var(--aa-status-success);
+}
+
+.region:has(.success) {
+  background: var(--aa-status-success-bg);
+  border-color: var(--aa-status-success-border);
+}
+
+.failure {
+  color: var(--aa-status-danger);
+}
+
+.region:has(.failure) {
+  background: var(--aa-status-danger-bg);
+  border-color: var(--aa-status-danger-border);
+}
+
+.retryHint {
+  margin: var(--aa-space-1) 0 0;
+  font-size: var(--aa-text-xs);
+  color: var(--aa-label-muted);
+}
+
+.latency {
+  font-family: var(--aa-font-mono);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,182 @@
+/*
+ * Design tokens —— 终端骨架 + 书房正文。
+ * 原语层承载主题无关原料；别名层是组件唯一允许消费的变量。
+ * 浅色主题取 warm 阶（书房基调），深色主题取 cool 阶（终端基调）。
+ */
+
+:root {
+  /* 字体三线制：标题衬线 / 正文无衬线 / 数值与代码等宽 */
+  --aa-font-serif: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+  --aa-font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --aa-font-mono:
+    "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas,
+    "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
+
+  /* 字阶 */
+  --aa-text-xs: 12px;
+  --aa-text-sm: 13px;
+  --aa-text-md: 14px;
+  --aa-text-lg: 16px;
+  --aa-text-xl: 20px;
+
+  /* 间距（4px 基数） */
+  --aa-space-1: 4px;
+  --aa-space-2: 8px;
+  --aa-space-3: 12px;
+  --aa-space-4: 16px;
+  --aa-space-5: 24px;
+  --aa-space-6: 32px;
+  --aa-space-7: 48px;
+  --aa-space-8: 64px;
+
+  /* 圆角（终端骨架取小圆角） */
+  --aa-radius-sm: 4px;
+  --aa-radius-md: 6px;
+  --aa-radius-lg: 10px;
+
+  /* 动效 */
+  --aa-duration-fast: 120ms;
+  --aa-duration-base: 200ms;
+  --aa-duration-slow: 300ms;
+  --aa-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* warm 中性阶（浅色主题取用，0 最浅 900 最深） */
+  --aa-warm-0: #faf8f4;
+  --aa-warm-50: #ffffff;
+  --aa-warm-100: #f1eee7;
+  --aa-warm-200: #e5e0d5;
+  --aa-warm-300: #d5cfc0;
+  --aa-warm-400: #bcb4a3;
+  --aa-warm-600: #6f6c64;
+  --aa-warm-700: #63615a;
+  --aa-warm-900: #262a30;
+
+  /* cool 中性阶（深色主题取用，0 最浅 900 最深） */
+  --aa-cool-0: #e4e9f0;
+  --aa-cool-100: #9aa4b4;
+  --aa-cool-200: #667184;
+  --aa-cool-500: #374354;
+  --aa-cool-600: #232c39;
+  --aa-cool-700: #161d27;
+  --aa-cool-800: #0c111a;
+  --aa-cool-900: #10151d;
+
+  /* 强调色与状态色原语（深浅两枚） */
+  --aa-teal-700: #0d5d66;
+  --aa-teal-800: #0a4a52;
+  --aa-teal-300: #4fb8bf;
+  --aa-green-600: #217a45;
+  --aa-green-300: #3fbf7e;
+  --aa-red-600: #b23a30;
+  --aa-red-300: #e4695c;
+  --aa-amber-600: #8f5e14;
+  --aa-amber-300: #d2a03f;
+}
+
+/* 别名层 —— 浅色（书房基调） */
+:root,
+html[data-theme="light"] {
+  --aa-bg-base: var(--aa-warm-0);
+  --aa-bg-surface: var(--aa-warm-50);
+  --aa-bg-field: var(--aa-warm-50);
+  --aa-border-subtle: var(--aa-warm-200);
+  --aa-border-default: var(--aa-warm-400);
+  --aa-label-primary: var(--aa-warm-900);
+  --aa-label-secondary: var(--aa-warm-700);
+  --aa-label-muted: var(--aa-warm-600);
+  --aa-accent: var(--aa-teal-700);
+  --aa-accent-pressed: #08454f;
+  --aa-accent-contrast: #ffffff;
+  --aa-focus-ring: 0 0 0 3px rgba(13, 93, 102, 0.4);
+  --aa-status-success: var(--aa-green-600);
+  --aa-status-success-bg: #e9f4ec;
+  --aa-status-success-border: #bbdcc4;
+  --aa-status-danger: var(--aa-red-600);
+  --aa-status-danger-bg: #f9ecea;
+  --aa-status-danger-border: #e5c3be;
+  --aa-status-warning: var(--aa-amber-600);
+  --aa-status-warning-bg: #f7f0df;
+  --aa-status-warning-border: #dccba4;
+  --aa-status-info: var(--aa-teal-700);
+  --aa-shadow-card: 0 1px 2px rgba(38, 42, 48, 0.06);
+  --aa-shadow-hover: 0 2px 6px rgba(38, 42, 48, 0.18);
+}
+
+/* 别名层 —— 深色（终端基调） */
+html[data-theme="dark"] {
+  --aa-bg-base: var(--aa-cool-900);
+  --aa-bg-surface: var(--aa-cool-700);
+  --aa-bg-field: var(--aa-cool-800);
+  --aa-border-subtle: var(--aa-cool-600);
+  --aa-border-default: var(--aa-cool-500);
+  --aa-label-primary: var(--aa-cool-0);
+  --aa-label-secondary: var(--aa-cool-100);
+  --aa-label-muted: var(--aa-cool-200);
+  --aa-accent: var(--aa-teal-300);
+  --aa-accent-pressed: #7bcfd4;
+  --aa-accent-contrast: #06282c;
+  --aa-focus-ring: 0 0 0 3px rgba(79, 184, 191, 0.45);
+  --aa-status-success: var(--aa-green-300);
+  --aa-status-success-bg: rgba(63, 191, 126, 0.12);
+  --aa-status-success-border: rgba(63, 191, 126, 0.35);
+  --aa-status-danger: var(--aa-red-300);
+  --aa-status-danger-bg: rgba(228, 105, 92, 0.12);
+  --aa-status-danger-border: rgba(228, 105, 92, 0.35);
+  --aa-status-warning: var(--aa-amber-300);
+  --aa-status-warning-bg: rgba(210, 160, 63, 0.12);
+  --aa-status-warning-border: rgba(210, 160, 63, 0.35);
+  --aa-status-info: var(--aa-teal-300);
+  --aa-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --aa-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* 基础样式 */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--aa-font-sans);
+  font-size: var(--aa-text-md);
+  line-height: 1.6;
+  color: var(--aa-label-primary);
+  background: var(--aa-bg-base);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition:
+    background-color var(--aa-duration-base) var(--aa-ease),
+    color var(--aa-duration-base) var(--aa-ease);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--aa-font-serif);
+  line-height: 1.3;
+  margin: 0;
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--aa-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
