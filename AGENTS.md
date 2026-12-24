@@ -5,6 +5,7 @@
 - 以用户当前任务和 [迭代路线](docs/roadmap.md) 为开发范围。
 - 按需查阅 [架构设计](docs/architecture.md)、[Plugin Runtime](docs/runtime.md)、[工具与插件](docs/plugins.md) 和 [产品愿景](docs/vision.md)。阶段目标与进度索引维护在迭代路线，技术决策维护在设计文档，大功能与 feature 的 PRD 及设计维护在 `docs/iterations/`（约定见「文档维护」）；AGENTS.md 随长期工程约定变化而更新。
 - README 面向产品用户；编码约定放在 AGENTS.md，详细设计放在 docs/。代码使用英文命名，项目文档使用中文。
+- 术语约定：「模型」专指大模型/模型服务；抽象含义用「机制」「抽象」「约定」表述，避免与领域词混淆。文档面向人：行话与压缩语不代替解释；中文名词与代码概念的对照维护在[名词表](docs/glossary.md)，新概念随代码同步登记。
 
 ## 文档维护
 
