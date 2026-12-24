@@ -57,6 +57,9 @@ Asset Agent（资产研究助手）是一款面向股票、债券、基金、财
 | [架构设计](docs/architecture.md) | 运行方式、系统架构与技术选型 |
 | [Plugin Runtime](docs/runtime.md) | 共享运行时、服务装配与插件生命周期设计 |
 | [工具与插件](docs/plugins.md) | 工具扩展及多数据源融合设计 |
+| [迭代路线](docs/roadmap.md) | 阶段目标、验收条件与 feature 索引；feature 文档在 `docs/iterations/` |
+| [前端工程规范](docs/frontend.md) | `apps/web` 目录职责、样式与组件规范、组织与抽象原则 |
+| [验收链路](docs/acceptance.md) | 模型参与的视觉与交互验收规范 |
 | [AGENTS.md](AGENTS.md) | AI Coding 协作与工程开发约定 |
 
 维护者可通过 [asset-agent.code-workspace](asset-agent.code-workspace) 在 VS Code 中打开项目工作区。
