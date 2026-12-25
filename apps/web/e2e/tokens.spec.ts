@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
  * 断言值为设计常量：token 有意变更时同步更新此处（这正是守卫的意义：拦住无意的偏移）。
  */
 test("token 应用值在两主题下符合设计", async ({ page }) => {
-  await page.route("**/api/model-config/check", (route) =>
+  await page.route("**/api/providers/openai/model-config/check", (route) =>
     route.fulfill({ json: { ok: true, latencyMs: 238 } }),
   );
 

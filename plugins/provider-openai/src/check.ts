@@ -12,7 +12,6 @@ export type ConnectivityResult =
     };
 
 export interface CheckOptions {
-  readonly fetchImpl?: typeof fetch;
   readonly timeoutMs?: number;
 }
 
@@ -23,14 +22,13 @@ export async function checkConnectivity(
   apiKey: string,
   options: CheckOptions = {},
 ): Promise<ConnectivityResult> {
-  const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const url = `${normalizeBaseUrl(baseUrl)}/models`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const startedAt = performance.now();
   try {
-    const response = await fetchImpl(url, {
+    const response = await fetch(url, {
       headers: { Authorization: `Bearer ${apiKey}` },
       signal: controller.signal,
     });

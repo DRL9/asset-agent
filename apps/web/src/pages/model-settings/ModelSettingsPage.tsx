@@ -31,12 +31,14 @@ interface ModelSettingsPageProps {
   readonly api?: ModelConfigApi;
 }
 
-type Phase = "loading" | "ready" | "load-failed";
+type Phase =
+  "loading" | "ready" | "load-failed" | "no-provider" | "multi-provider";
 
 export function ModelSettingsPage({
   api = defaultModelConfigApi,
 }: ModelSettingsPageProps) {
   const [phase, setPhase] = useState<Phase>("loading");
+  const [providerId, setProviderId] = useState<string | null>(null);
   const [saved, setSaved] = useState<ModelConfigView | null>(null);
   const [form, setForm] = useState<ModelConfigForm>(EMPTY_FORM);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -52,16 +54,36 @@ export function ModelSettingsPage({
   useEffect(() => {
     let cancelled = false;
     api
-      .load()
-      .then((view) => {
+      .listProviders()
+      .then((providers) => {
         if (cancelled) {
           return;
         }
-        if (view) {
-          setSaved(view);
-          setForm({ baseUrl: view.baseUrl, apiKey: "", modelId: view.modelId });
+        // 单提供商装配：直接进入其配置；多/零提供商属于装配形态问题，提示而不猜测。
+        if (providers.length === 0) {
+          setPhase("no-provider");
+          return;
         }
-        setPhase("ready");
+        if (providers.length > 1) {
+          setPhase("multi-provider");
+          return;
+        }
+        const id = providers[0].id;
+        setProviderId(id);
+        return api.loadConfig(id).then((view) => {
+          if (cancelled) {
+            return;
+          }
+          if (view) {
+            setSaved(view);
+            setForm({
+              baseUrl: view.baseUrl,
+              apiKey: "",
+              modelId: view.modelId,
+            });
+          }
+          setPhase("ready");
+        });
       })
       .catch(() => {
         if (!cancelled) {
@@ -92,6 +114,9 @@ export function ModelSettingsPage({
   const hasStoredKey = saved !== null;
 
   const runCheck = async () => {
+    if (providerId === null) {
+      return;
+    }
     const errors = validateModelConfigForm(form, hasStoredKey);
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
@@ -99,7 +124,7 @@ export function ModelSettingsPage({
     }
     setCheckStatus({ state: "running" });
     try {
-      const result = await api.check({
+      const result = await api.check(providerId, {
         baseUrl: form.baseUrl.trim(),
         apiKey: form.apiKey.trim() === "" ? undefined : form.apiKey.trim(),
       });
@@ -117,6 +142,9 @@ export function ModelSettingsPage({
   };
 
   const save = async () => {
+    if (providerId === null) {
+      return;
+    }
     const errors = validateModelConfigForm(form, hasStoredKey);
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
@@ -125,7 +153,7 @@ export function ModelSettingsPage({
     setSaving(true);
     setSaveMessage(null);
     try {
-      const view = await api.save({
+      const view = await api.saveConfig(providerId, {
         baseUrl: form.baseUrl.trim(),
         modelId: form.modelId.trim(),
         apiKey: form.apiKey.trim() === "" ? undefined : form.apiKey.trim(),
@@ -169,6 +197,14 @@ export function ModelSettingsPage({
       {phase === "load-failed" ? (
         <p className={styles.phase} role="alert">
           无法连接本地服务，请确认服务已启动后刷新重试。
+        </p>
+      ) : null}
+      {phase === "no-provider" ? (
+        <p className={styles.phase}>未装配模型提供商插件。</p>
+      ) : null}
+      {phase === "multi-provider" ? (
+        <p className={styles.phase}>
+          已装配多个模型提供商，选择界面将在后续版本提供。
         </p>
       ) : null}
 

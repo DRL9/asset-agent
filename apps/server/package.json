@@ -17,6 +17,12 @@
     "test": "vitest run",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
+  "dependencies": {
+    "@asset-agent/model-providers": "workspace:*",
+    "@asset-agent/platform": "workspace:*",
+    "@asset-agent/plugin-runtime": "workspace:*",
+    "@asset-agent/provider-openai": "workspace:*"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
     "@types/node": "^24.0.0",

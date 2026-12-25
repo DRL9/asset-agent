@@ -18,8 +18,9 @@ const SAVED_VIEW: ModelConfigView = {
 
 function makeApi(overrides: Partial<ModelConfigApi> = {}): ModelConfigApi {
   return {
-    load: () => Promise.resolve(null),
-    save: () => {
+    listProviders: () => Promise.resolve([{ id: "openai" }]),
+    loadConfig: () => Promise.resolve(null),
+    saveConfig: () => {
       throw new Error("unexpected save");
     },
     check: () => {
@@ -53,7 +54,7 @@ test("空表单与引导文案", async () => {
 test("回显已保存配置并脱敏展示密钥提示", async () => {
   render(
     <ModelSettingsPage
-      api={makeApi({ load: () => Promise.resolve(SAVED_VIEW) })}
+      api={makeApi({ loadConfig: () => Promise.resolve(SAVED_VIEW) })}
     />,
   );
   await screen.findByDisplayValue("https://api.deepseek.com/v1");
@@ -133,7 +134,7 @@ test("测试连接失败显示错误信息与重试引导", async () => {
 
 test("保存成功后显示已保存并清空密钥输入", async () => {
   const user = userEvent.setup();
-  const api = makeApi({ save: () => Promise.resolve(SAVED_VIEW) });
+  const api = makeApi({ saveConfig: () => Promise.resolve(SAVED_VIEW) });
   render(<ModelSettingsPage api={api} />);
   await screen.findByRole("heading", { name: "模型服务配置" });
   await fillValidForm(user);
@@ -145,12 +146,14 @@ test("保存成功后显示已保存并清空密钥输入", async () => {
   ).toBeInTheDocument();
 });
 
-test("保存时密钥留空则不提交密钥字段", async () => {
+test("保存时密钥留空则不提交密钥字段（经发现到的提供商保存）", async () => {
   const user = userEvent.setup();
   const savedInput: unknown[] = [];
+  const savedProviderIds: string[] = [];
   const api = makeApi({
-    load: () => Promise.resolve(SAVED_VIEW),
-    save: (input) => {
+    loadConfig: () => Promise.resolve(SAVED_VIEW),
+    saveConfig: (providerId, input) => {
+      savedProviderIds.push(providerId);
       savedInput.push(input);
       return Promise.resolve(SAVED_VIEW);
     },
@@ -159,6 +162,7 @@ test("保存时密钥留空则不提交密钥字段", async () => {
   await screen.findByDisplayValue("https://api.deepseek.com/v1");
   await user.click(screen.getByRole("button", { name: "保存" }));
   await screen.findByText(/已保存 ·/);
+  expect(savedProviderIds).toEqual(["openai"]);
   expect(savedInput).toEqual([
     { baseUrl: SAVED_VIEW.baseUrl, modelId: SAVED_VIEW.modelId },
   ]);
@@ -167,7 +171,7 @@ test("保存时密钥留空则不提交密钥字段", async () => {
 test("保存 400 时字段错误就地展示", async () => {
   const user = userEvent.setup();
   const api = makeApi({
-    save: () => {
+    saveConfig: () => {
       throw new ApiError(400, "配置校验失败", { modelId: "请输入模型标识" });
     },
   });
@@ -181,11 +185,40 @@ test("保存 400 时字段错误就地展示", async () => {
 
 test("本地服务不可达时显示加载失败提示", async () => {
   const api = makeApi({
-    load: () => Promise.reject(new ApiError(0, "无法连接到本地服务")),
+    loadConfig: () => Promise.reject(new ApiError(0, "无法连接到本地服务")),
   });
   render(<ModelSettingsPage api={api} />);
   expect(
     await screen.findByText("无法连接本地服务，请确认服务已启动后刷新重试。"),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "保存" }),
+  ).not.toBeInTheDocument();
+});
+
+test("服务未装配提供商时提示，不渲染表单", async () => {
+  render(
+    <ModelSettingsPage
+      api={makeApi({ listProviders: () => Promise.resolve([]) })}
+    />,
+  );
+  expect(await screen.findByText("未装配模型提供商插件。")).toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "保存" }),
+  ).not.toBeInTheDocument();
+});
+
+test("装配多个提供商时提示后续版本，不渲染表单", async () => {
+  render(
+    <ModelSettingsPage
+      api={makeApi({
+        listProviders: () =>
+          Promise.resolve([{ id: "openai" }, { id: "another" }]),
+      })}
+    />,
+  );
+  expect(
+    await screen.findByText("已装配多个模型提供商，选择界面将在后续版本提供。"),
   ).toBeInTheDocument();
   expect(
     screen.queryByRole("button", { name: "保存" }),

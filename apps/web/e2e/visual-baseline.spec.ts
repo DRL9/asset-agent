@@ -12,11 +12,14 @@ async function settle(page: import("@playwright/test").Page): Promise<void> {
 }
 
 test("视觉验收证据采集", async ({ page }) => {
-  await page.route("**/api/model-config/check", async (route) => {
-    // 延迟响应让「正在验证连接…」的进行中态可被采集。
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    await route.fulfill({ json: { ok: true, latencyMs: 238 } });
-  });
+  await page.route(
+    "**/api/providers/openai/model-config/check",
+    async (route) => {
+      // 延迟响应让「正在验证连接…」的进行中态可被采集。
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      await route.fulfill({ json: { ok: true, latencyMs: 238 } });
+    },
+  );
 
   // —— 静态帧（深色）——
   await page.emulateMedia({ colorScheme: "dark" });

@@ -22,7 +22,7 @@ export default defineConfig({
     },
     {
       command: 'AA_PORT=8899 AA_HOME="$(mktemp -d)" node ../server/src/main.ts',
-      url: "http://127.0.0.1:8899/api/model-config",
+      url: "http://127.0.0.1:8899/api/providers/openai/model-config",
       reuseExistingServer: false,
     },
   ],

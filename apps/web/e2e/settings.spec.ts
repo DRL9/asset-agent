@@ -5,7 +5,7 @@ async function stubCheck(
   page: Page,
   body: Record<string, unknown>,
 ): Promise<void> {
-  await page.route("**/api/model-config/check", (route) =>
+  await page.route("**/api/providers/openai/model-config/check", (route) =>
     route.fulfill({ json: body }),
   );
 }

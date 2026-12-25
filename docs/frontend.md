@@ -55,11 +55,11 @@ apps/web/
 
 ## 数据与外部交互
 
-- 页面不直接 `fetch`：统一经功能目录 `services/` 的 API 客户端，客户端实现可注入（测试传 fake）
+- 页面不直接 `fetch`：统一经功能目录 `services/` 的 API 客户端；页面经 props 接收客户端实现（测试传 fake）
 - 密钥只在 API 客户端与服务端流转：界面只展示服务端脱敏串，不写入 console 与日志
 
 ## 测试
 
-- 单元/组件：vitest + RTL；外部依赖注入 fake（API 客户端、fetch）
+- 单元/组件：vitest + RTL；API 客户端经 props 注入 fake（页面测试），出站 fetch 用 `vi.stubGlobal` 伪造——测试不碰真实网络
 - e2e：Playwright；`webServer` 数组自起隔离环境（独立端口 + 临时 `AA_HOME`），连通性类请求在浏览器层路由拦截——不依赖外部网络与真实密钥
 - 质量门：仓库根 `pnpm check`（format:check / lint / typecheck / test）
